@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<!-- This file was created with the aha Ansi HTML Adapter. https://github.com/theZiz/aha -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xml+xhtml; charset=UTF-8"/>
+<title>stdin</title>
+</head>
+<body>
+<pre>
+<span style="font-weight:bold;">diff --git a/fishdadb-rj.sql b/fishdadb.sql</span>
+<span style="font-weight:bold;">index 81394a9..0dbf34f 100644</span>
+<span style="font-weight:bold;">--- a/fishdadb-rj.sql</span>
+<span style="font-weight:bold;">+++ b/fishdadb.sql</span>
+<span style="color:teal;">@@ -1,92 +1,149 @@</span>
+ -- =====================================================
+<span style="color:red;">--- 1. REFERENCE TABLES</span>
+<span style="color:green;">+</span><span style="color:green;">-- 1. REFERENCE TABLES (create first due to FK constraints)</span>
+ -- =====================================================
+ 
+<span style="color:green;">+</span><span style="color:green;">--</span>
+<span style="color:green;">+</span>
+<span style="color:green;">+</span><span style="color:green;">-- Fish Rarity Levels</span>
+ CREATE TABLE FishRarity (
+<span style="color:red;">-	RarityID INT PRIMARY KEY NOT NULL,</span>
+<span style="color:red;">-	Rarity VARCHAR(15) NOT NULL,</span>
+<span style="color:red;">-	SpawnRate FLOAT NOT NULL DEFAULT 0</span>
+<span style="color:green;">+</span>	<span style="color:green;">RarityID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">Rarity VARCHAR(15) UNIQUE NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">SpawnRate FLOAT NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">CoinsReward INT DEFAULT 1 NOT NULL CHECK (CoinsReward &gt;= 1) -- It must reward atleast 1 gold</span>
+ );
+ 
+<span style="color:red;">-INSERT INTO FishRarity (RarityID, Rarity, SpawnRate) VALUES </span>
+<span style="color:red;">-	(1, 'Common', 0), (2, 'Uncommon', 0), (3, 'Rare', 0), </span>
+<span style="color:red;">-	(4, 'Epic', 0), (5, 'Legendary', 0);</span>
+<span style="color:green;">+</span><span style="color:green;">INSERT INTO FishRarity (Rarity, SpawnRate) VALUES</span><span style="background-color:red;"> </span>
+<span style="color:green;">+</span>	<span style="color:green;">('Common', 50, 1),</span>
+<span style="color:green;">+</span>	<span style="color:green;">('Uncommon', 15, 2),</span>
+<span style="color:green;">+</span>	<span style="color:green;">('Rare', 5, 5),</span>
+<span style="color:green;">+</span>	<span style="color:green;">('Epic', 1.5,	9),</span>
+<span style="color:green;">+</span>	<span style="color:green;">('Legendary', 0.3, 15);</span>
+ 
+<span style="color:green;">+</span><span style="color:green;">-- Fish ASCII Art Components</span>
+ CREATE TABLE FishArts (
+<span style="color:red;">-	FishArtID INT PRIMARY KEY NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FishArtID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,</span>
+ 	AsciiHead VARCHAR(15) NOT NULL,
+ 	AsciiTail VARCHAR(15) NOT NULL
+ );
+ 
+<span style="color:green;">+</span><span style="color:green;">INSERT INTO FishArts (AsciiHead, AsciiTail) VALUES</span>
+<span style="color:green;">+</span>	<span style="color:green;">('&lt;(', ')&gt;&lt;|');</span>
+<span style="color:green;">+</span>
+<span style="color:green;">+</span><span style="color:green;">-- Pond Types</span>
+<span style="color:green;">+</span><span style="color:green;">CREATE TABLE PondTypes (</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondTypeID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondType VARCHAR(20) UNIQUE NOT NULL</span>
+<span style="color:green;">+</span><span style="color:green;">);</span>
+<span style="color:green;">+</span>
+<span style="color:green;">+</span><span style="color:green;">INSERT INTO PondTypes (PondType) VALUES</span>
+<span style="color:green;">+</span>	<span style="color:green;">('Freshwater'),</span>
+<span style="color:green;">+</span>	<span style="color:green;">('Saltwater'),</span>
+<span style="color:green;">+</span>	<span style="color:green;">('Brackish');</span>
+<span style="color:green;">+</span>
+<span style="color:green;">+</span><span style="color:green;">-- Word Bank for Typing Game</span>
+ CREATE TABLE Words (
+ 	WordID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+<span style="color:red;">-	WordText VARCHAR(12) DEFAULT NULL</span>
+<span style="color:green;">+</span>	<span style="color:green;">WordText VARCHAR(30) UNIQUE NOT NULL</span>
+<span style="color:green;">+</span>		<span style="color:green;">CHECK (LENGTH(WordText) &gt;= 1) -- Minimum word length</span>
+ );
+ 
+ -- =====================================================
+ -- 2. CORE TABLES
+ -- =====================================================
+ 
+<span style="color:green;">+</span>
+<span style="color:green;">+</span><span style="color:green;">-- Users</span>
+ CREATE TABLE Users (
+ 	UserID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+<span style="color:red;">-	UserName VARCHAR(60) DEFAULT NULL,</span>
+<span style="color:red;">-	PasswordHash VARCHAR(255) DEFAULT NULL,</span>
+<span style="color:red;">-	Gold INT DEFAULT 0,</span>
+<span style="color:red;">-	LastMapRow INT DEFAULT NULL,</span>
+<span style="color:red;">-	LastMapColumn INT DEFAULT NULL</span>
+<span style="color:green;">+</span>	<span style="color:green;">Gold INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">LastMapRow INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">LastMapCol INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>
+ );
+ 
+<span style="color:green;">+</span><span style="color:green;">-- UserCredentials</span>
+<span style="color:green;">+</span><span style="color:green;">CREATE TABLE UserCredentials (</span>
+<span style="color:green;">+</span>	<span style="color:green;">CredentialID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">UserID INT UNIQUE NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">UserName VARCHAR(60) UNIQUE NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PasswordHash VARCHAR(255) NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (UserID) REFERENCES Users(UserID)</span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE CASCADE</span>
+<span style="color:green;">+</span><span style="color:green;">);</span>
+<span style="color:green;">+</span>
+<span style="color:green;">+</span><span style="color:green;">-- Ponds</span>
+ CREATE TABLE Ponds (
+ 	PondID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+<span style="color:red;">-	PondName VARCHAR(100) DEFAULT NULL,</span>
+<span style="color:red;">-	PondCost INT DEFAULT NULL,</span>
+<span style="color:red;">-	PondSymbol VARCHAR(1) DEFAULT NULL,</span>
+<span style="color:red;">-	PondType VARCHAR(20) DEFAULT NULL</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondName VARCHAR(100) UNIQUE NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondCost INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondSymbol CHAR(1) DEFAULT '?' NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondTypeID INT NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (PondTypeID) REFERENCES PondTypes(PondTypeID)</span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE RESTRICT</span>
+ );
+ 
+<span style="color:green;">+</span><span style="color:green;">-- Fish Species</span>
+ CREATE TABLE Fishes (
+ 	FishID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+<span style="color:red;">-	FishName VARCHAR(100) DEFAULT NULL,</span>
+<span style="color:red;">-	PondID INT DEFAULT NULL,</span>
+<span style="color:red;">-	CoinsReward INT DEFAULT NULL,</span>
+<span style="color:red;">-	FishArtID INT DEFAULT NULL,</span>
+<span style="color:red;">-	RarityID INT DEFAULT NULL,</span>
+<span style="color:red;">-	FOREIGN KEY (PondID) REFERENCES Ponds(PondID),</span>
+<span style="color:red;">-	FOREIGN KEY (FishArtID) REFERENCES FishArts(FishArtID),</span>
+<span style="color:green;">+</span>	<span style="color:green;">FishName VARCHAR(100) UNIQUE NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondTypeID INT NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FishArtID INT NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">RarityID INT NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FishColorHex CHAR(7) DEFAULT '#FFFFFF' NOT NULL</span>
+<span style="color:green;">+</span>		<span style="color:green;">CHECK (FishColorHex REGEXP '^#[a-fA-F0-9]{6}$'), -- It must only contain hex characters</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (PondTypeID) REFERENCES PondTypes(PondTypeID)</span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE RESTRICT,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (FishArtID) REFERENCES FishArts(FishArtID)</span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE RESTRICT,</span>
+ 	FOREIGN KEY (RarityID) REFERENCES FishRarity(RarityID)
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE RESTRICT</span>
+ );
+ 
+ -- =====================================================
+ -- 3. JUNCTION &amp; ACTIVITY TABLES
+ -- =====================================================
+ 
+<span style="color:green;">+</span><span style="color:green;">-- User-Pond Ownership (which ponds user has unlocked)</span>
+ CREATE TABLE UserPonds (
+<span style="color:green;">+</span>	<span style="color:green;">UserPondID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,</span>
+ 	UserID INT NOT NULL,
+ 	PondID INT NOT NULL,
+<span style="color:red;">-	PRIMARY KEY (UserID, PondID),</span>
+<span style="color:red;">-	FOREIGN KEY (UserID) REFERENCES Users(UserID),</span>
+<span style="color:green;">+</span>	<span style="color:green;">PurchasedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,</span>
+<span style="color:green;">+</span>	<span style="color:green;">UNIQUE (UserID, PondID),</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (UserID) REFERENCES Users(UserID)</span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE CASCADE,</span>
+ 	FOREIGN KEY (PondID) REFERENCES Ponds(PondID)
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE CASCADE</span>
+ );
+ 
+<span style="color:green;">+</span><span style="color:green;">-- User's Discovered Fish Collection</span>
+ CREATE TABLE DiscoveredFishes (
+<span style="color:green;">+</span>	<span style="color:green;">DiscoveredFishID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,</span>
+ 	UserID INT NOT NULL,
+ 	FishID INT NOT NULL,
+<span style="color:red;">-	KillCount INT DEFAULT 0,</span>
+<span style="color:red;">-	PRIMARY KEY (UserID, FishID),</span>
+<span style="color:red;">-	FOREIGN KEY (UserID) REFERENCES Users(UserID),</span>
+<span style="color:red;">-	FOREIGN KEY (FishID) REFERENCES Fishes(FishID)</span>
+<span style="color:green;">+</span>	<span style="color:green;">KillCount INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">DiscoveredAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,</span>
+<span style="color:green;">+</span>	<span style="color:green;">UpdatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,</span>
+<span style="color:green;">+</span>	<span style="color:green;">UNIQUE (UserID, FishID),</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (UserID) REFERENCES Users(UserID)</span><span style="background-color:red;"> </span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE CASCADE,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (FishID) REFERENCES Fishes(FishID)</span><span style="background-color:red;"> </span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE CASCADE</span>
+ );
+ 
+<span style="color:green;">+</span><span style="color:green;">-- Game Session Scores</span>
+ CREATE TABLE ScorePerGame (
+ 	ScoreID INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+<span style="color:red;">-	UserID INT DEFAULT NULL,</span>
+<span style="color:red;">-	PondID INT DEFAULT NULL,</span>
+<span style="color:red;">-	WordPerMinute FLOAT DEFAULT NULL,</span>
+<span style="color:red;">-	SurvivalTime TIME DEFAULT NULL,</span>
+<span style="color:red;">-	FishesCaught INT DEFAULT 0,</span>
+<span style="color:red;">-	GoldEarned INT DEFAULT 0,</span>
+<span style="color:red;">-	Waves INT DEFAULT 0,</span>
+<span style="color:red;">-	FOREIGN KEY (UserID) REFERENCES Users(UserID),</span>
+<span style="color:red;">-	FOREIGN KEY (PondID) REFERENCES Ponds(PondID)</span>
+<span style="color:green;">+</span>	<span style="color:green;">UserID INT NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PondID INT NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">CharsTyped INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">SurvivalTime INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">KillCount INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">GoldEarned INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">Waves INT DEFAULT 0 NOT NULL,</span>
+<span style="color:green;">+</span>	<span style="color:green;">PlayedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (UserID) REFERENCES Users(UserID)</span><span style="background-color:red;"> </span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE CASCADE,</span>
+<span style="color:green;">+</span>	<span style="color:green;">FOREIGN KEY (PondID) REFERENCES Ponds(PondID)</span><span style="background-color:red;"> </span>
+<span style="color:green;">+</span>		<span style="color:green;">ON DELETE CASCADE</span>
+ );
+<span style="color:red;">-</span>
+</pre>
+</body>
+</html>
